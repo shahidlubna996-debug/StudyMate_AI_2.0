@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StudyMate AI 2.0</title>
+
+<script src="https://js.puter.com/v2/"></script>
+<!-- PDF.js — extracts text from PDF files entirely in the browser, no server needed -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Page header -->
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="site-logo">
+        <span class="site-logo-icon">◈</span>
+        <span class="site-logo-name">StudyMate <span class="site-logo-ai">AI</span></span>
+        <span class="brand-mark">v2.0</span>
+      </div>
+      <p class="tagline">AI-powered academic tools — explanations, quizzes, notes, career guidance and deadline tracking.</p>
+    </div>
+  </header>
+
+  <!-- Daily insight bar -->
+  <div class="quote-banner" id="quote-banner">
+    <span class="quote-label">Today's Insight</span>
+    <span class="quote-loading">Loading...</span>
+  </div>
+
+  <div class="page-wrap">
+
+    <!-- LEFT SIDEBAR: Study Planner -->
+    <aside class="sidebar sidebar-left">
+      <div class="widget">
+        <h3>Study Planner</h3>
+        <p class="widget-desc">Tasks are saved locally in your browser.</p>
+        <div class="planner-row">
+          <input type="text" id="planner-input" placeholder="Add a task..." />
+          <button id="planner-add-btn">+</button>
+        </div>
+        <ul class="planner-list" id="planner-list"></ul>
+      </div>
+
+      <div class="widget">
+        <h3>NEET &amp; UPSC Prep</h3>
+        <p class="widget-desc">Free resources for competitive exam preparation.</p>
+        <a class="link-card" href="https://ncert.nic.in" target="_blank" rel="noopener">
+          <span class="link-emoji">📗</span>
+          <span class="link-text"><strong>NCERT (Official)</strong>Free textbooks — the base for NEET prep</span>
+        </a>
+        <a class="link-card" href="https://neet.nta.nic.in" target="_blank" rel="noopener">
+          <span class="link-emoji">🩺</span>
+          <span class="link-text"><strong>NEET — NTA Official</strong>Syllabus, dates, and exam pattern</span>
+        </a>
+        <a class="link-card" href="https://www.clearias.com" target="_blank" rel="noopener">
+          <span class="link-emoji">📝</span>
+          <span class="link-text"><strong>ClearIAS</strong>Free UPSC strategy and study material</span>
+        </a>
+        <a class="link-card" href="https://upsc.gov.in" target="_blank" rel="noopener">
+          <span class="link-emoji">🏛️</span>
+          <span class="link-text"><strong>UPSC (Official)</strong>Syllabus, notifications, and previous papers</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main workspace -->
+    <div class="notebook">
+
+      <div class="tabs">
+        <button class="tab active" data-tab="explain">Explain</button>
+        <button class="tab" data-tab="quiz">Quiz</button>
+        <button class="tab" data-tab="summarize">Summarize</button>
+        <button class="tab" data-tab="career">Career</button>
+        <button class="tab" data-tab="planner">Planner</button>
+        <button class="tab" data-tab="syllabus">Syllabus</button>
+        <button class="tab" data-tab="deadlines">Deadlines</button>
+        <button class="tab" data-tab="dashboard">Dashboard</button>
+      </div>
+
+      <!-- =====================================================
+           PANEL 1: AI TUTOR — Concept Explainer
+           ===================================================== -->
+      <div class="panel active" id="panel-explain">
+        <div class="chat-header">
+          <div class="chat-header-info">
+            <h2>AI Tutor</h2>
+            <span class="chat-subtitle">Ask anything — concepts, examples, follow-up questions</span>
+          </div>
+          <button class="chat-clear-btn" onclick="clearChat('explain')" title="Clear conversation">Clear</button>
+        </div>
+
+        <!-- Suggested starter prompts shown when chat is empty -->
+        <div class="chat-suggestions" id="suggestions-explain">
+          <span class="suggestion-label">Try asking:</span>
+          <button class="suggestion-btn" onclick="sendSuggestion('explain', 'Explain photosynthesis simply')">Explain photosynthesis</button>
+          <button class="suggestion-btn" onclick="sendSuggestion('explain', 'What is Bayes theorem and when is it used?')">Bayes theorem</button>
+          <button class="suggestion-btn" onclick="sendSuggestion('explain', 'Explain recursion with a simple example')">Recursion</button>
+          <button class="suggestion-btn" onclick="sendSuggestion('explain', 'What is modular exponentiation?')">Modular exponentiation</button>
+        </div>
+
+        <!-- Conversation messages rendered here -->
+        <div class="chat-messages" id="chat-explain"></div>
+
+        <!-- Follow-up prompt chips shown after first reply -->
+        <div class="chat-followups hidden" id="followups-explain">
+          <button class="followup-btn" onclick="sendSuggestion('explain', 'Explain that in simpler terms')">Simplify this</button>
+          <button class="followup-btn" onclick="sendSuggestion('explain', 'Give me a real-world example')">Give an example</button>
+          <button class="followup-btn" onclick="sendSuggestion('explain', 'Go deeper and explain the details')">More detail</button>
+          <button class="followup-btn" onclick="sendSuggestion('explain', 'Ask me a question to test my understanding')">Test me</button>
+        </div>
+
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="input-explain" placeholder="Ask a question or type a topic..." rows="1"></textarea>
+          <button class="chat-send-btn" id="send-explain" onclick="sendMessage('explain')">Send</button>
+        </div>
+      </div>
+
+      <!-- =====================================================
+           PANEL 2: AI QUIZ ASSISTANT
+           ===================================================== -->
+      <div class="panel" id="panel-quiz">
+        <div class="chat-header">
+          <div class="chat-header-info">
+            <h2>Quiz Assistant</h2>
+            <span class="chat-subtitle">Generate quizzes, get hints, discuss answers</span>
+          </div>
+          <button class="chat-clear-btn" onclick="clearChat('quiz')" title="Clear conversation">Clear</button>
+        </div>
+
+        <div class="chat-suggestions" id="suggestions-quiz">
+          <span class="suggestion-label">Try asking:</span>
+          <button class="suggestion-btn" onclick="sendSuggestion('quiz', 'Give me 5 quiz questions on C++ pointers')">C++ pointers quiz</button>
+          <button class="suggestion-btn" onclick="sendSuggestion('quiz', 'Quiz me on graph theory basics with 3 easy questions')">Graph theory</button>
+          <button class="suggestion-btn" onclick="sendSuggestion('quiz', 'Generate a hard quiz on probability distributions')">Probability (hard)</button>
+          <button class="suggestion-btn" onclick="sendSuggestion('quiz', 'Give me 5 NEET-style biology questions')">NEET biology</button>
+        </div>
+
+        <div class="chat-messages" id="chat-quiz"></div>
+
+        <div class="chat-followups hidden" id="followups-quiz">
+          <button class="followup-btn" onclick="sendSuggestion('quiz', 'Give me a hint for the last question')">Hint</button>
+          <button class="followup-btn" onclick="sendSuggestion('quiz', 'Explain the correct answer to the last question')">Explain answer</button>
+          <button class="followup-btn" onclick="sendSuggestion('quiz', 'Give me 3 more questions on this topic')">More questions</button>
+          <button class="followup-btn" onclick="sendSuggestion('quiz', 'Make the questions harder')">Harder questions</button>
+        </div>
+
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="input-quiz" placeholder="Ask for a quiz, a hint, or explain an answer..." rows="1"></textarea>
+          <button class="chat-send-btn" id="send-quiz" onclick="sendMessage('quiz')">Send</button>
+        </div>
+      </div>
+
+      <!-- =====================================================
+           PANEL 3: AI NOTES ASSISTANT
+           ===================================================== -->
+      <div class="panel" id="panel-summarize">
+        <div class="chat-header">
+          <div class="chat-header-info">
+            <h2>Notes Assistant</h2>
+            <span class="chat-subtitle">Paste notes to summarise, then ask follow-up questions</span>
+          </div>
+          <button class="chat-clear-btn" onclick="clearChat('summarize')" title="Clear conversation">Clear</button>
+        </div>
+
+        <div class="chat-suggestions" id="suggestions-summarize">
+          <span class="suggestion-label">Get started:</span>
+          <button class="suggestion-btn" onclick="openNotesInput('summarize')">Paste my notes</button>
+          <button class="suggestion-btn" onclick="sendSuggestion('summarize', 'Create flashcard-style questions from my notes')">Make flashcards</button>
+          <button class="suggestion-btn" onclick="sendSuggestion('summarize', 'What are the most important points I should revise?')">Key revision points</button>
+        </div>
+
+        <!-- Notes paste area — shown above chat when user clicks "Paste my notes" -->
+        <div class="notes-paste-area hidden" id="notes-paste-area">
+          <textarea id="notes-input" placeholder="Paste your lecture notes or study material here..." rows="6"></textarea>
+          <div class="notes-paste-actions">
+            <button class="go" onclick="submitNotes()">Submit Notes</button>
+            <button class="chat-clear-btn" onclick="closeNotesInput()">Cancel</button>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chat-summarize"></div>
+
+        <div class="chat-followups hidden" id="followups-summarize">
+          <button class="followup-btn" onclick="sendSuggestion('summarize', 'Simplify the summary further')">Simplify</button>
+          <button class="followup-btn" onclick="sendSuggestion('summarize', 'Generate practice questions from these notes')">Practice questions</button>
+          <button class="followup-btn" onclick="sendSuggestion('summarize', 'Expand on the most difficult concept in the notes')">Expand a concept</button>
+          <button class="followup-btn" onclick="openNotesInput('summarize')">Add more notes</button>
+        </div>
+
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="input-summarize" placeholder="Ask about your notes, request flashcards, or paste more content..." rows="1"></textarea>
+          <button class="chat-send-btn" id="send-summarize" onclick="sendMessage('summarize')">Send</button>
+        </div>
+      </div>
+
+      <!-- =====================================================
+           PANEL 4: AI CAREER MENTOR
+           ===================================================== -->
+      <div class="panel" id="panel-career">
+        <div class="chat-header">
+          <div class="chat-header-info">
+            <h2>Career Mentor</h2>
+            <span class="chat-subtitle">Explore careers, learning roadmaps and skill paths</span>
+          </div>
+          <button class="chat-clear-btn" onclick="clearChat('career')" title="Clear conversation">Clear</button>
+        </div>
+
+        <div class="chat-suggestions" id="suggestions-career">
+          <span class="suggestion-label">Try asking:</span>
+          <button class="suggestion-btn" onclick="sendSuggestion('career', 'I enjoy coding and math but also biology — what careers suit me?')">Coding + Biology</button>
+          <button class="suggestion-btn" onclick="sendSuggestion('career', 'What skills do I need to become a data scientist?')">Data Science</button>
+          <button class="suggestion-btn" onclick="sendSuggestion('career', 'Compare software engineering and product management as careers')">SWE vs PM</button>
+          <button class="suggestion-btn" onclick="sendSuggestion('career', 'I like helping people — what are the best careers for me?')">Helping people</button>
+        </div>
+
+        <div class="chat-messages" id="chat-career"></div>
+
+        <div class="chat-followups hidden" id="followups-career">
+          <button class="followup-btn" onclick="sendSuggestion('career', 'What beginner projects should I start with?')">Beginner projects</button>
+          <button class="followup-btn" onclick="sendSuggestion('career', 'Give me a 3-month learning roadmap')">3-month roadmap</button>
+          <button class="followup-btn" onclick="sendSuggestion('career', 'What free courses or certifications should I do?')">Free courses</button>
+          <button class="followup-btn" onclick="sendSuggestion('career', 'Compare this with another career path')">Compare careers</button>
+        </div>
+
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="input-career" placeholder="Tell me about your interests, goals or doubts..." rows="1"></textarea>
+          <button class="chat-send-btn" id="send-career" onclick="sendMessage('career')">Send</button>
+        </div>
+      </div>
+
+      <!-- =====================================================
+           PANEL 5: AI STUDY PLANNER
+           ===================================================== -->
+      <div class="panel" id="panel-planner">
+        <div class="chat-header">
+          <div class="chat-header-info">
+            <h2>Study Planner Assistant</h2>
+            <span class="chat-subtitle">Plan your schedule — changes are saved to your planner</span>
+          </div>
+          <button class="chat-clear-btn" onclick="clearChat('planner')" title="Clear conversation">Clear</button>
+        </div>
+
+        <div class="chat-suggestions" id="suggestions-planner">
+          <span class="suggestion-label">Try asking:</span>
+          <button class="suggestion-btn" onclick="sendSuggestion('planner', 'Create a 7-day study schedule for my exams')">7-day schedule</button>
+          <button class="suggestion-btn" onclick="sendSuggestion('planner', 'I have 2 hours a day — plan my study week')">2 hours/day plan</button>
+          <button class="suggestion-btn" onclick="sendSuggestion('planner', 'What are my current planner tasks?')">Show my tasks</button>
+          <button class="suggestion-btn" onclick="sendSuggestion('planner', 'What deadlines are coming up?')">Upcoming deadlines</button>
+        </div>
+
+        <div class="chat-messages" id="chat-planner"></div>
+
+        <div class="chat-followups hidden" id="followups-planner">
+          <button class="followup-btn" onclick="sendSuggestion('planner', 'Move my evening session to the morning')">Reschedule</button>
+          <button class="followup-btn" onclick="sendSuggestion('planner', 'Add these tasks to my planner')">Save to planner</button>
+          <button class="followup-btn" onclick="sendSuggestion('planner', 'I missed a session — help me catch up')">Catch up plan</button>
+          <button class="followup-btn" onclick="sendSuggestion('planner', 'Which subject should I prioritise today?')">What to study today</button>
+        </div>
+
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="input-planner" placeholder="Describe your goals, available time or ask to update your schedule..." rows="1"></textarea>
+          <button class="chat-send-btn" id="send-planner" onclick="sendMessage('planner')">Send</button>
+        </div>
+      </div>
+
+      <!-- =====================================================
+           PANEL 6: SYLLABUS PDF UPLOAD & TOPIC EXTRACTION
+           ===================================================== -->
+      <div class="panel" id="panel-syllabus">
+        <div class="chat-header">
+          <div class="chat-header-info">
+            <h2>Syllabus Analyser</h2>
+            <span class="chat-subtitle">Upload a PDF syllabus — get topics, study plans and explanations</span>
+          </div>
+          <button class="chat-clear-btn" onclick="clearChat('syllabus')">Clear</button>
+        </div>
+
+        <!-- Upload area — shown when no PDF has been loaded yet -->
+        <div class="pdf-upload-area" id="pdf-upload-area">
+          <div class="pdf-drop-zone" id="pdf-drop-zone">
+            <div class="pdf-drop-icon">📄</div>
+            <div class="pdf-drop-title">Drop your syllabus PDF here</div>
+            <div class="pdf-drop-sub">or click to browse</div>
+            <input type="file" id="pdf-file-input" accept=".pdf" style="display:none" onchange="handlePdfFile(this.files[0])">
+            <button class="pdf-browse-btn" onclick="document.getElementById('pdf-file-input').click()">Choose PDF File</button>
+          </div>
+          <div class="pdf-status" id="pdf-status"></div>
+        </div>
+
+        <!-- Loaded file info bar — shown after PDF is processed -->
+        <div class="pdf-loaded-bar hidden" id="pdf-loaded-bar">
+          <span class="pdf-loaded-icon">📄</span>
+          <span class="pdf-loaded-name" id="pdf-loaded-name">syllabus.pdf</span>
+          <button class="pdf-reload-btn" onclick="resetPdf()">Remove</button>
+        </div>
+
+        <div class="chat-suggestions" id="suggestions-syllabus">
+          <span class="suggestion-label">After uploading, try:</span>
+          <button class="suggestion-btn" onclick="sendSuggestion('syllabus', 'List all the topics in this syllabus')">List all topics</button>
+          <button class="suggestion-btn" onclick="sendSuggestion('syllabus', 'Which topics are likely to be most difficult?')">Hardest topics</button>
+          <button class="suggestion-btn" onclick="sendSuggestion('syllabus', 'Create a 4-week study plan for this syllabus')">4-week plan</button>
+          <button class="suggestion-btn" onclick="sendSuggestion('syllabus', 'Which topic should I study first?')">Where to start</button>
+        </div>
+
+        <div class="chat-messages" id="chat-syllabus"></div>
+
+        <div class="chat-followups hidden" id="followups-syllabus">
+          <button class="followup-btn" onclick="sendSuggestion('syllabus', 'Explain the first topic in simple terms')">Explain first topic</button>
+          <button class="followup-btn" onclick="sendSuggestion('syllabus', 'Which topics are related to each other?')">Topic connections</button>
+          <button class="followup-btn" onclick="sendSuggestion('syllabus', 'Generate 5 exam questions from this syllabus')">Mock exam questions</button>
+          <button class="followup-btn" onclick="sendSuggestion('syllabus', 'Which topics can I skip if time is short?')">Priority topics</button>
+        </div>
+
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="input-syllabus" placeholder="Upload a PDF above, then ask anything about your syllabus..." rows="1"></textarea>
+          <button class="chat-send-btn" id="send-syllabus" onclick="sendMessage('syllabus')">Send</button>
+        </div>
+      </div>
+
+      <!-- =====================================================
+           PANEL 7: DEADLINE MANAGER (preserved as-is)
+           ===================================================== -->
+      <div class="panel" id="panel-deadlines">
+        <h2>Deadline Manager</h2>
+        <p class="desc">Track your assignments, practicals, and exams in one place. Deadlines are saved in this browser even after you close the tab.</p>
+
+        <div class="deadline-form">
+          <div class="deadline-form-row">
+            <input type="text" id="deadline-title" placeholder="e.g. Physics Assignment 2" maxlength="80" />
+          </div>
+          <div class="deadline-form-row deadline-form-selects">
+            <select id="deadline-type">
+              <option value="" disabled selected>Select type...</option>
+              <option value="Assignment">📝 Assignment</option>
+              <option value="Exam">📖 Exam</option>
+              <option value="Practical">🔬 Practical</option>
+            </select>
+            <input type="date" id="deadline-date" />
+          </div>
+          <p class="deadline-error" id="deadline-error"></p>
+          <button class="go deadline-add-btn" id="deadline-add-btn" onclick="addDeadline()">Add Deadline</button>
+        </div>
+
+        <div class="deadline-filters" id="deadline-filters">
+          <button class="deadline-filter-btn active" data-filter="all"     onclick="setDeadlineFilter('all')">All</button>
+          <button class="deadline-filter-btn"        data-filter="active"  onclick="setDeadlineFilter('active')">Active</button>
+          <button class="deadline-filter-btn"        data-filter="overdue" onclick="setDeadlineFilter('overdue')">Overdue</button>
+          <button class="deadline-filter-btn"        data-filter="done"    onclick="setDeadlineFilter('done')">Completed</button>
+        </div>
+
+        <ul class="deadline-list" id="deadline-list"></ul>
+      </div>
+
+      <!-- =====================================================
+           PANEL 8: PROGRESS DASHBOARD
+           ===================================================== -->
+      <div class="panel" id="panel-dashboard">
+        <div class="dash-header">
+          <h2>Progress Dashboard</h2>
+          <span class="chat-subtitle">Your learning activity, progress and personalised recommendations</span>
+        </div>
+
+        <!-- Stat cards row -->
+        <div class="dash-stat-grid" id="dash-stats"></div>
+
+        <!-- Personalised recommendations (AI-powered) -->
+        <div class="dash-section">
+          <div class="dash-section-title">
+            <span class="dash-section-icon">🤖</span>
+            Personalised Recommendations
+            <button class="dash-refresh-btn" onclick="generateAIRecommendations()" id="reco-refresh-btn">↻ Refresh</button>
+          </div>
+          <div class="dash-reco-area" id="dash-reco">
+            <button class="reco-generate-btn" onclick="generateAIRecommendations()">
+              Generate my personalised study plan
+            </button>
+          </div>
+        </div>
+
+        <!-- What to do next -->
+        <div class="dash-section">
+          <div class="dash-section-title">
+            <span class="dash-section-icon">🎯</span>
+            What to do next
+          </div>
+          <div class="dash-next-list" id="dash-next"></div>
+        </div>
+
+        <!-- 7-day activity chart -->
+        <div class="dash-section">
+          <div class="dash-section-title">
+            <span class="dash-section-icon">📊</span>
+            Activity — last 7 days
+            <span class="dash-section-sub">messages sent per day</span>
+          </div>
+          <div class="dash-chart" id="dash-chart"></div>
+        </div>
+
+        <!-- Recent topics -->
+        <div class="dash-section">
+          <div class="dash-section-title">
+            <span class="dash-section-icon">📚</span>
+            Recently studied topics
+            <span class="dash-section-sub">click any to revisit</span>
+          </div>
+          <div class="dash-topics" id="dash-topics"></div>
+        </div>
+      </div>
+
+    </div><!-- end .notebook -->
+
+    <!-- RIGHT SIDEBAR: Brain Break + Resources -->
+    <aside class="sidebar sidebar-right">
+      <div class="widget">
+        <h3>Brain Break</h3>
+        <p class="widget-desc">Match pairs to take a quick mental reset.</p>
+        <div class="memory-grid" id="memory-grid"></div>
+        <p class="memory-status" id="memory-status">Matches: 0 / 4</p>
+        <button class="mini-btn" onclick="startMemoryGame()">🔄 New Game</button>
+      </div>
+
+      <div class="widget">
+        <h3>Resources</h3>
+        <a class="link-card" href="https://www.khanacademy.org" target="_blank" rel="noopener">
+          <span class="link-emoji">🎥</span>
+          <span class="link-text"><strong>Khan Academy</strong>Free video lessons on any subject</span>
+        </a>
+        <a class="link-card" href="https://www.wolframalpha.com" target="_blank" rel="noopener">
+          <span class="link-emoji">🧮</span>
+          <span class="link-text"><strong>Wolfram Alpha</strong>Step-by-step math solver</span>
+        </a>
+        <a class="link-card" href="https://scholar.google.com" target="_blank" rel="noopener">
+          <span class="link-emoji">📄</span>
+          <span class="link-text"><strong>Google Scholar</strong>Search real academic papers</span>
+        </a>
+        <a class="link-card" href="https://quizlet.com" target="_blank" rel="noopener">
+          <span class="link-emoji">🗂️</span>
+          <span class="link-text"><strong>Quizlet</strong>Flashcards for any topic</span>
+        </a>
+      </div>
+    </aside>
+
+  </div><!-- end .page-wrap -->
+
+  <script src="script.js"></script>
+</body>
+</html>

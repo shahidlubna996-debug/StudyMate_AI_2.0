@@ -1,0 +1,152 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net — deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSection(section) {
+      return section in ['explain', 'quiz', 'summarize', 'career', 'planner', 'syllabus'];
+    }
+
+    function isValidStatus(status) {
+      return status in ['active', 'archived'];
+    }
+
+    function isValidChatSession(data, expectedUserId) {
+      return data.keys().hasAll([
+          'userId', 'section', 'title', 'preview', 'status',
+          'messageCount', 'startedAt', 'lastMessageAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'section', 'title', 'preview', 'status',
+          'messageCount', 'startedAt', 'lastMessageAt', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && isValidId(data.userId) && data.userId == expectedUserId
+        && data.section is string && isValidSection(data.section)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.preview is string && data.preview.size() <= 240
+        && data.status is string && isValidStatus(data.status)
+        && data.messageCount is int && data.messageCount >= 0 && data.messageCount <= 500
+        && data.startedAt is timestamp
+        && data.lastMessageAt is timestamp
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data, expectedUserId, expectedSessionId) {
+      return data.keys().hasAll(['userId', 'sessionId', 'role', 'content', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'sessionId', 'role', 'content', 'createdAt'])
+        && data.userId is string && isValidId(data.userId) && data.userId == expectedUserId
+        && data.sessionId is string && isValidId(data.sessionId) && data.sessionId == expectedSessionId
+        && data.role is string && data.role in ['user', 'assistant']
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 16000
+        && data.createdAt is timestamp;
+    }
+
+    function parentSessionOwnedBy(userId, sessionId) {
+      return exists(/databases/$(database)/documents/users/$(userId)/chatSessions/$(sessionId))
+        && get(/databases/$(database)/documents/users/$(userId)/chatSessions/$(sessionId)).data.userId == userId;
+    }
+
+    // Chat sessions (active & 24h-archived history)
+    match /users/{userId}/chatSessions/{sessionId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(sessionId)
+        && resource.data.userId == request.auth.uid;
+
+      allow list: if isOwner(userId) && isValidId(userId)
+        && resource.data.userId == request.auth.uid;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(sessionId)
+        && isValidChatSession(incoming(), userId)
+        && incoming().startedAt == request.time
+        && incoming().lastMessageAt == request.time
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(sessionId)
+        && isValidChatSession(incoming(), userId)
+        && existing().userId == userId
+        && incoming().userId == existing().userId
+        && incoming().section == existing().section
+        && incoming().startedAt == existing().startedAt
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Append message / update preview metadata (only on active sessions)
+          (existing().status == 'active'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['preview', 'messageCount', 'lastMessageAt', 'updatedAt', 'title'])
+            && incoming().lastMessageAt == request.time
+            && incoming().messageCount >= existing().messageCount)
+          ||
+          // Action 2: Archive active session to History (24h auto-archive or manual move)
+          (existing().status == 'active'
+            && incoming().status == 'archived'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+
+      allow delete: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(sessionId)
+        && existing().userId == request.auth.uid;
+
+      // Messages subcollection (Master Gate checks parent session ownership)
+      match /messages/{messageId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId) && isValidId(sessionId) && isValidId(messageId)
+          && resource.data.userId == request.auth.uid
+          && parentSessionOwnedBy(userId, sessionId);
+
+        allow list: if isOwner(userId)
+          && isValidId(userId) && isValidId(sessionId)
+          && resource.data.userId == request.auth.uid
+          && parentSessionOwnedBy(userId, sessionId);
+
+        allow create: if isOwner(userId)
+          && isValidId(userId) && isValidId(sessionId) && isValidId(messageId)
+          && isValidChatMessage(incoming(), userId, sessionId)
+          && incoming().createdAt == request.time
+          && parentSessionOwnedBy(userId, sessionId);
+
+        allow delete: if isOwner(userId)
+          && isValidId(userId) && isValidId(sessionId) && isValidId(messageId)
+          && existing().userId == request.auth.uid
+          && parentSessionOwnedBy(userId, sessionId);
+
+        allow update: if false;
+      }
+    }
+  }
+}

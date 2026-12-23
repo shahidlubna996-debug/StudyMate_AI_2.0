@@ -1,0 +1,2025 @@
+/* =========================================================
+   StudyMate AI 2.0 — Professional Academic SaaS Theme
+   =========================================================
+   Design language:
+   · Deep midnight navy base  (#0a0e1a)
+   · Dark slate card surfaces with consistent 1px borders
+   · Single restrained blue accent  (#3b7ef8)
+   · White / cool-grey text hierarchy
+   · No animations except functional micro-interactions
+   · No decorative bubbles, glows, or gradients on surfaces
+   · Inter for UI text, Syne for headings, JetBrains Mono for code/labels
+   ========================================================= */
+
+/* =========================================================
+   1. DESIGN TOKENS
+   ========================================================= */
+:root {
+  /* Backgrounds — layered dark slate system */
+  --bg-page:      #0a0e1a;   /* deepest background */
+  --bg-card:      #111827;   /* primary card surface */
+  --bg-card-2:    #1a2235;   /* recessed inner surfaces */
+  --bg-card-3:    #202d44;   /* hover / active state */
+  --bg-input:     #141c2e;   /* form inputs */
+
+  /* Borders */
+  --border:       #1f2d45;   /* default border */
+  --border-hover: #2d4165;   /* border on hover */
+  --border-focus: #3b7ef8;   /* input focus ring */
+
+  /* Text */
+  --text-primary:   #f0f4ff;   /* headings and primary labels */
+  --text-secondary: #8b9cbf;   /* secondary / supporting copy */
+  --text-muted:     #4a5a78;   /* timestamps, placeholders */
+
+  /* Accent — single primary blue */
+  --accent:       #3b7ef8;
+  --accent-hover: #2d6fe0;
+  --accent-dim:   rgba(59, 126, 248, 0.12);
+  --accent-ring:  rgba(59, 126, 248, 0.20);
+
+  /* Semantic status colours — desaturated to feel professional */
+  --color-yellow:   #d4a017;   /* Explain / warning */
+  --color-blue:     #3b7ef8;   /* Quiz / info */
+  --color-coral:    #e05252;   /* Summarize / error / urgent */
+  --color-lavender: #8b6cf0;   /* Career */
+  --color-teal:     #1fa88a;   /* Deadlines */
+  --color-green:    #22c97a;   /* Correct answer */
+
+  /* Keep old variable names as aliases so JS-injected classes still resolve */
+  --yellow:   var(--color-yellow);
+  --blue:     var(--color-blue);
+  --coral:    var(--color-coral);
+  --lavender: var(--color-lavender);
+  --teal:     var(--color-teal);
+  --green:    var(--color-green);
+
+  /* Typography */
+  --font-ui:      'Inter', system-ui, sans-serif;
+  --font-heading: 'Syne', 'Inter', sans-serif;
+  --font-mono:    'JetBrains Mono', 'Courier New', monospace;
+
+  /* Spacing & shape */
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   14px;
+  --radius-pill: 999px;
+
+  /* Transitions */
+  --t-fast:   0.15s ease;
+  --t-normal: 0.2s ease;
+}
+
+/* =========================================================
+   2. RESET & BASE
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0 80px;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Bubbles element hidden — decorative animation removed */
+.bubbles { display: none !important; }
+
+/* =========================================================
+   3. SITE HEADER
+   ========================================================= */
+.site-header {
+  width: 100%;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  margin-bottom: 32px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.site-header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 60px;
+}
+
+/* Logo lockup */
+.site-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.site-logo-icon {
+  font-size: 20px;
+  color: var(--accent);
+  line-height: 1;
+  display: flex;
+  align-items: center;
+}
+
+.site-logo-name {
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.site-logo-ai {
+  color: var(--accent);
+}
+
+.brand-mark {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border: 1px solid rgba(59, 126, 248, 0.25);
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.tagline {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+  flex: 1;
+  min-width: 0;
+  /* Single line on wide screens, truncate gracefully */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* =========================================================
+   4. DAILY INSIGHT BAR
+   ========================================================= */
+.quote-banner {
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 12px 18px;
+  margin-bottom: 24px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.quote-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+.quote-banner .quote-author {
+  display: inline;
+  margin-left: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.quote-loading {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* =========================================================
+   5. PAGE LAYOUT — three-column wrap
+   ========================================================= */
+.page-wrap {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 1200px;
+  padding: 0 20px;
+}
+
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (max-width: 1100px) {
+  .sidebar { display: none; }
+}
+
+/* =========================================================
+   6. WIDGET CARDS (sidebars)
+   ========================================================= */
+.widget {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 16px 20px;
+  overflow: hidden;
+}
+
+.widget h3 {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0 0 12px 0;
+}
+
+.widget-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin: -6px 0 12px 0;
+}
+
+/* =========================================================
+   7. MAIN WORKSPACE CARD (.notebook)
+   ========================================================= */
+.notebook {
+  flex: 1;
+  min-width: 0;
+  max-width: 720px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding-bottom: 24px;
+}
+
+/* =========================================================
+   8. TAB BAR
+   ========================================================= */
+.tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+
+.tab {
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 14px 16px 13px;
+  margin-bottom: -1px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--t-fast), border-color var(--t-fast);
+  letter-spacing: 0.01em;
+}
+
+.tab:hover {
+  color: var(--text-secondary);
+}
+
+/* All tabs use the same blue accent when active — single accent system */
+.tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+/* =========================================================
+   9. PANELS
+   ========================================================= */
+.panel {
+  display: none;
+  padding: 24px 24px 10px;
+}
+.panel.active {
+  display: block;
+}
+
+.panel h2 {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 4px;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+/* All panel headings use primary text — no multicolour headings */
+#panel-explain h2,
+#panel-quiz h2,
+#panel-summarize h2,
+#panel-career h2,
+#panel-deadlines h2 {
+  color: var(--text-primary);
+}
+
+.panel p.desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin: 0 0 20px;
+}
+
+/* =========================================================
+   10. SUGGESTION CHIPS
+   ========================================================= */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.chip {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  color: var(--text-secondary);
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  transition: border-color var(--t-fast), color var(--t-fast), background var(--t-fast);
+}
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+/* Override the nth-child colour rules from previous theme */
+.chip:nth-child(3n+1),
+.chip:nth-child(3n+2),
+.chip:nth-child(3n+3) {
+  color: var(--text-secondary);
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+}
+.chip:nth-child(3n+1):hover,
+.chip:nth-child(3n+2):hover,
+.chip:nth-child(3n+3):hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+/* =========================================================
+   11. FORM INPUTS & TEXTAREA
+   ========================================================= */
+input[type=text],
+input[type=date],
+textarea {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+input[type=text]:focus,
+input[type=date]:focus,
+textarea:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+}
+textarea {
+  min-height: 110px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+/* Date picker icon tint */
+input[type=date]::-webkit-calendar-picker-indicator {
+  filter: invert(0.5) sepia(1) saturate(1.5) hue-rotate(190deg);
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+}
+.row input { flex: 1; }
+
+/* =========================================================
+   12. BUTTONS
+   ========================================================= */
+button.go {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 13.5px;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  padding: 11px 22px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--t-fast), transform var(--t-fast);
+  letter-spacing: 0.01em;
+}
+button.go:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+button.go:active {
+  transform: translateY(0);
+}
+button.go:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* All action buttons use the single accent — no per-panel gradient overrides */
+#panel-quiz     button.go,
+#panel-summarize button.go,
+#panel-career   button.go { background: var(--accent); }
+
+#panel-quiz     button.go:hover,
+#panel-summarize button.go:hover,
+#panel-career   button.go:hover { background: var(--accent-hover); }
+
+/* Remove the ::before gloss sheen from previous theme */
+button.go::before { display: none; }
+
+.output { margin-top: 20px; }
+
+/* =========================================================
+   13. AI RESPONSE AREA
+   ========================================================= */
+
+/* Loading indicator */
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  padding: 8px 0;
+}
+.dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1.1s infinite ease-in-out;
+}
+.dot:nth-child(2) { animation-delay: 0.18s; }
+.dot:nth-child(3) { animation-delay: 0.36s; }
+@keyframes pulse {
+  0%, 100% { opacity: 0.2; transform: scale(0.85); }
+  50%       { opacity: 1;   transform: scale(1); }
+}
+
+/* AI answer card */
+.answer-card {
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  font-size: 14px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  color: var(--text-primary);
+}
+
+/* All panels share same accent border on answer cards */
+#panel-quiz     .answer-card,
+#panel-summarize .answer-card,
+#panel-career   .answer-card,
+#panel-deadlines .answer-card {
+  border-left-color: var(--accent);
+}
+
+/* Error message */
+.error {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--color-coral);
+  background: rgba(224, 82, 82, 0.08);
+  border: 1px solid rgba(224, 82, 82, 0.20);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+}
+
+/* Read Aloud button */
+.listen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  padding: 6px 13px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color var(--t-fast), color var(--t-fast);
+}
+.listen-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.listen-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Topic image */
+.topic-image {
+  width: 100%;
+  max-height: 200px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  margin-bottom: 14px;
+  display: block;
+  border: 1px solid var(--border);
+}
+
+/* Wikipedia source card */
+.wiki-card {
+  margin-top: 14px;
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+.wiki-card .wiki-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 7px;
+}
+.wiki-card p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 0 0 8px;
+}
+.wiki-card a {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--accent);
+  text-decoration: none;
+  transition: color var(--t-fast);
+}
+.wiki-card a:hover { color: var(--text-primary); }
+
+/* =========================================================
+   14. QUIZ
+   ========================================================= */
+.quiz-q {
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  margin-bottom: 10px;
+}
+.quiz-q .qtext {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+.quiz-opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 9px 13px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 6px;
+  font-size: 13.5px;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  transition: border-color var(--t-fast), background var(--t-fast), color var(--t-fast);
+}
+.quiz-opt:hover {
+  border-color: var(--border-hover);
+  background: var(--bg-card-3);
+  color: var(--text-primary);
+}
+.quiz-opt.correct {
+  border-color: var(--color-green);
+  color: var(--color-green);
+  background: rgba(34, 201, 122, 0.08);
+}
+.quiz-opt.correct::after { content: '  ✓'; }
+.quiz-opt.wrong {
+  border-color: var(--color-coral);
+  color: var(--color-coral);
+  background: rgba(224, 82, 82, 0.08);
+}
+.quiz-opt.wrong::after { content: '  ✗'; }
+
+/* =========================================================
+   15. STUDY PLANNER (sidebar)
+   ========================================================= */
+.planner-row {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.planner-row input {
+  flex: 1;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition: border-color var(--t-fast);
+}
+.planner-row input:focus { border-color: var(--border-focus); }
+.planner-row input::placeholder { color: var(--text-muted); }
+.planner-row button {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  width: 32px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background var(--t-fast);
+  line-height: 1;
+}
+.planner-row button:hover { background: var(--accent-hover); }
+
+.planner-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 260px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.planner-list::-webkit-scrollbar { width: 4px; }
+.planner-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.planner-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+.planner-item input[type=checkbox] {
+  margin-top: 2px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.planner-item .task-text { flex: 1; word-break: break-word; }
+.planner-item.done .task-text {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+.planner-item .delete-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 11px;
+  padding: 0 2px;
+  transition: color var(--t-fast);
+  line-height: 1;
+}
+.planner-item .delete-btn:hover { color: var(--color-coral); }
+.planner-empty {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-style: italic;
+  padding: 4px 0;
+}
+
+/* =========================================================
+   16. BRAIN BREAK GAME (sidebar)
+   ========================================================= */
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.memory-card {
+  aspect-ratio: 1;
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+.memory-card:hover { background: var(--bg-card-3); }
+.memory-card.flipped {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+}
+.memory-card.matched {
+  background: rgba(34, 201, 122, 0.10);
+  border-color: rgba(34, 201, 122, 0.40);
+  cursor: default;
+}
+.memory-status {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin: 0 0 10px;
+}
+.mini-btn {
+  width: 100%;
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color var(--t-fast), color var(--t-fast);
+}
+.mini-btn:hover {
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+}
+
+/* =========================================================
+   17. RESOURCE LINKS (sidebar)
+   ========================================================= */
+.link-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-decoration: none;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 6px;
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  transition: border-color var(--t-fast), background var(--t-fast);
+}
+.link-card:hover {
+  background: var(--bg-card-3);
+  border-color: var(--border-hover);
+}
+.link-emoji {
+  font-size: 18px;
+  line-height: 1;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.link-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+.link-text strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  font-family: var(--font-ui);
+  color: var(--text-primary);
+}
+
+/* =========================================================
+   18. DEADLINE MANAGER
+   ========================================================= */
+
+/* Add-deadline form */
+.deadline-form {
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 18px 18px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.deadline-form-row {
+  display: flex;
+  gap: 10px;
+}
+.deadline-form-row input[type=text] { width: 100%; }
+.deadline-form-selects { flex-wrap: wrap; }
+
+/* Type dropdown */
+select#deadline-type {
+  flex: 1;
+  min-width: 140px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  padding: 11px 32px 11px 13px;
+  border-radius: var(--radius-md);
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%234a5a78' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  transition: border-color var(--t-fast);
+}
+select#deadline-type:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+select#deadline-type option {
+  background: #1a2235;
+  color: var(--text-primary);
+}
+
+input#deadline-date { flex: 1; min-width: 140px; }
+
+.deadline-error {
+  color: var(--color-coral);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  margin: 0;
+  min-height: 16px;
+}
+
+/* Add Deadline button — same accent, no override needed */
+.deadline-add-btn {
+  align-self: flex-start;
+  background: var(--accent) !important;
+  box-shadow: none !important;
+}
+.deadline-add-btn:hover { background: var(--accent-hover) !important; }
+
+/* Filter bar */
+.deadline-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.deadline-filter-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg-card-2);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color var(--t-fast), color var(--t-fast), background var(--t-fast);
+}
+.deadline-filter-btn:hover {
+  border-color: var(--border-hover);
+  color: var(--text-secondary);
+}
+.deadline-filter-btn.active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Deadline list */
+.deadline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+/* Individual deadline row */
+.deadline-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--color-teal);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  transition: background var(--t-normal);
+}
+.deadline-item:hover { background: var(--bg-card-3); }
+
+.deadline-item.done {
+  border-left-color: var(--border);
+  opacity: 0.55;
+}
+.deadline-item.done:hover { opacity: 0.72; }
+.deadline-item.done .deadline-title {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+.deadline-item.overdue {
+  border-left-color: var(--color-coral);
+  background: rgba(224, 82, 82, 0.04);
+}
+
+.deadline-item input[type=checkbox] {
+  margin-top: 3px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+  width: 15px;
+  height: 15px;
+}
+
+.deadline-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.deadline-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  word-break: break-word;
+  line-height: 1.4;
+}
+.deadline-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+/* Type badges */
+.deadline-type-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.badge-Assignment {
+  color: var(--color-blue);
+  background: rgba(59, 126, 248, 0.10);
+  border: 1px solid rgba(59, 126, 248, 0.22);
+}
+.badge-Exam {
+  color: var(--color-coral);
+  background: rgba(224, 82, 82, 0.08);
+  border: 1px solid rgba(224, 82, 82, 0.22);
+}
+.badge-Practical {
+  color: var(--color-lavender);
+  background: rgba(139, 108, 240, 0.08);
+  border: 1px solid rgba(139, 108, 240, 0.22);
+}
+
+.deadline-due {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.deadline-due.urgent {
+  color: var(--color-coral);
+  font-weight: 600;
+}
+.deadline-due.soon {
+  color: var(--color-yellow);
+  font-weight: 500;
+}
+
+.deadline-delete-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px 4px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  transition: color var(--t-fast), background var(--t-fast);
+  line-height: 1;
+}
+.deadline-delete-btn:hover {
+  color: var(--color-coral);
+  background: rgba(224, 82, 82, 0.10);
+}
+
+.deadline-empty {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  font-style: italic;
+  text-align: center;
+  padding: 20px 0 8px;
+}
+
+/* =========================================================
+   19. FOOTER
+   ========================================================= */
+footer {
+  margin-top: 32px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-family: var(--font-mono);
+  text-align: center;
+}
+
+/* =========================================================
+   20. RESPONSIVE
+   ========================================================= */
+@media (max-width: 1100px) {
+  .page-wrap {
+    padding: 0 16px;
+  }
+  .notebook {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 700px) {
+  .site-header { padding: 0 16px; }
+  .site-header-inner { gap: 12px; }
+  .tagline { display: none; }
+  .quote-banner { margin-left: 16px; margin-right: 16px; }
+  .page-wrap { padding: 0 12px; }
+  .panel { padding: 18px 16px 10px; }
+  .row { flex-direction: column; }
+  .tabs { padding: 0 12px; }
+  h1 { font-size: 36px; }
+}
+
+@media (max-width: 480px) {
+  .deadline-form-selects { flex-direction: column; }
+  .tabs { gap: 0; }
+  .tab { padding: 12px 11px; font-size: 12px; }
+}
+
+
+/* =========================================================
+   CONVERSATIONAL CHAT INTERFACE
+   Added for StudyMate AI 2.0 conversational upgrade.
+   All new classes. No existing rules are overridden.
+   ========================================================= */
+
+/* ---- Chat panel header ----------------------------------- */
+.chat-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 12px;
+}
+
+.chat-header-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* h2 inside .chat-header inherits from existing .panel h2 rules */
+
+.chat-subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+}
+
+.chat-clear-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: none;
+  border: 1px solid var(--border);
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color var(--t-fast), color var(--t-fast);
+}
+.chat-clear-btn:hover {
+  border-color: var(--color-coral);
+  color: var(--color-coral);
+}
+
+/* ---- Suggestion chips (shown when chat is empty) --------- */
+.chat-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+.chat-suggestions.hidden { display: none; }
+
+.suggestion-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-right: 2px;
+  flex-shrink: 0;
+}
+
+.suggestion-btn {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border: 1px solid rgba(59, 126, 248, 0.22);
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+.suggestion-btn:hover {
+  background: rgba(59, 126, 248, 0.20);
+  border-color: var(--accent);
+}
+
+/* ---- Follow-up chips (shown after first AI reply) -------- */
+.chat-followups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 0 6px;
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+}
+.chat-followups.hidden { display: none; }
+
+.followup-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: border-color var(--t-fast), color var(--t-fast), background var(--t-fast);
+}
+.followup-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+/* ---- Message stream container ---------------------------- */
+.chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 60px;
+  max-height: 460px;
+  overflow-y: auto;
+  padding: 4px 2px 4px 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.chat-messages::-webkit-scrollbar { width: 4px; }
+.chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* ---- Message bubbles ------------------------------------- */
+.chat-bubble {
+  display: flex;
+  max-width: 88%;
+}
+
+/* User message — right-aligned */
+.chat-bubble-user {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+/* AI message — left-aligned */
+.chat-bubble-assistant {
+  align-self: flex-start;
+}
+
+.bubble-content {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  line-height: 1.65;
+  word-break: break-word;
+}
+
+/* User bubble style */
+.chat-bubble-user .bubble-content {
+  background: var(--accent);
+  color: #ffffff;
+  border-radius: var(--radius-md) var(--radius-md) 4px var(--radius-md);
+  white-space: pre-wrap;
+}
+
+/* AI bubble style */
+.chat-bubble-assistant .bubble-content {
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: var(--radius-md) var(--radius-md) var(--radius-md) 4px;
+}
+
+/* AI bubble typography */
+.chat-bubble-assistant .bubble-content p {
+  margin: 0 0 6px 0;
+}
+.chat-bubble-assistant .bubble-content p:last-child {
+  margin-bottom: 0;
+}
+.chat-bubble-assistant .bubble-content ul,
+.chat-bubble-assistant .bubble-content ol {
+  margin: 6px 0;
+  padding-left: 20px;
+}
+.chat-bubble-assistant .bubble-content li {
+  margin-bottom: 3px;
+}
+.chat-bubble-assistant .bubble-content strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.chat-bubble-assistant .bubble-content code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  background: var(--bg-card-3);
+  border: 1px solid var(--border);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--accent);
+}
+.chat-bubble-assistant .bubble-content br {
+  display: block;
+  margin: 2px 0;
+}
+
+/* Loading bubble (typing indicator) */
+.chat-bubble-loading .bubble-content {
+  padding: 12px 16px;
+}
+.chat-bubble-loading .loading {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* ---- Chat input row -------------------------------------- */
+.chat-input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.chat-input {
+  flex: 1;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  padding: 10px 13px;
+  border-radius: var(--radius-md);
+  outline: none;
+  resize: none;
+  min-height: 42px;
+  max-height: 160px;
+  line-height: 1.5;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+  overflow-y: auto;
+}
+.chat-input:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+.chat-input::placeholder { color: var(--text-muted); }
+.chat-input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.chat-send-btn {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 13px;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  height: 42px;
+  transition: background var(--t-fast), transform var(--t-fast);
+  letter-spacing: 0.01em;
+}
+.chat-send-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.chat-send-btn:active { transform: translateY(0); }
+.chat-send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+/* ---- Notes paste area ------------------------------------ */
+.notes-paste-area {
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.notes-paste-area.hidden { display: none; }
+
+.notes-paste-area textarea {
+  width: 100%;
+  min-height: 120px;
+  margin-bottom: 10px;
+  font-size: 13.5px;
+}
+
+.notes-paste-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* ---- Utility ---- */
+.hidden { display: none !important; }
+
+/* ---- Responsive tweaks for chat panels ------------------- */
+@media (max-width: 700px) {
+  .chat-messages { max-height: 320px; }
+  .chat-bubble   { max-width: 96%; }
+  .chat-suggestions { flex-wrap: wrap; }
+}
+
+@media (max-width: 480px) {
+  .chat-send-btn { padding: 10px 12px; }
+  .bubble-content { font-size: 13px; }
+}
+
+
+/* =========================================================
+   CHAT REDESIGN — ChatGPT-style message rows
+   Replaces .chat-bubble with .msg-row / .msg-bubble layout.
+   Old .chat-bubble rules kept above for safety; these win
+   via specificity on the new class names.
+   ========================================================= */
+
+/* Message stream */
+.chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 80px;
+  max-height: 480px;
+  overflow-y: auto;
+  padding: 8px 0 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.chat-messages::-webkit-scrollbar { width: 4px; }
+.chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* One message row */
+.msg-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 4px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.msg-row:last-child { border-bottom: none; }
+
+.msg-row-user      { flex-direction: row-reverse; }
+.msg-row-assistant { flex-direction: row; }
+
+/* Avatar chip */
+.msg-avatar {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-top: 2px;
+}
+.msg-avatar-user {
+  background: var(--accent);
+  color: #fff;
+}
+.msg-avatar-assistant {
+  background: var(--bg-card-3);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+/* Message bubble */
+.msg-bubble {
+  flex: 1;
+  max-width: calc(100% - 44px);
+  padding: 11px 15px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  line-height: 1.7;
+  word-break: break-word;
+}
+.msg-bubble-user {
+  background: var(--accent);
+  color: #fff;
+  border-radius: var(--radius-md) 4px var(--radius-md) var(--radius-md);
+  white-space: pre-wrap;
+}
+.msg-bubble-assistant {
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: 4px var(--radius-md) var(--radius-md) var(--radius-md);
+}
+
+/* Typography inside AI bubbles */
+.msg-bubble-assistant p        { margin: 0 0 5px; }
+.msg-bubble-assistant p:last-child { margin-bottom: 0; }
+.msg-bubble-assistant ul,
+.msg-bubble-assistant ol       { margin: 6px 0; padding-left: 20px; }
+.msg-bubble-assistant li       { margin-bottom: 3px; }
+.msg-bubble-assistant strong   { color: var(--text-primary); font-weight: 600; }
+.msg-bubble-assistant code     {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  background: var(--bg-card-3);
+  border: 1px solid var(--border);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--accent);
+}
+.msg-bubble-assistant .msg-spacer { height: 4px; display: block; }
+
+/* Typing indicator bubble */
+.typing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 16px;
+  min-width: 56px;
+}
+.typing-indicator .dot {
+  width: 6px; height: 6px;
+  background: var(--text-muted);
+  border-radius: 50%;
+  animation: pulse 1.1s infinite ease-in-out;
+}
+.typing-indicator .dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator .dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* Tab badge (notification dot on Dashboard tab) */
+.tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  background: var(--color-coral);
+  color: #fff;
+  font-size: 9px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+  padding: 0 4px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+/* =========================================================
+   PROGRESS DASHBOARD
+   ========================================================= */
+
+#panel-dashboard {
+  padding-bottom: 24px;
+}
+
+.dash-header {
+  margin-bottom: 20px;
+}
+.dash-header h2 {
+  margin: 0 0 2px;
+}
+
+/* Stats grid */
+.dash-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 12px 12px;
+  text-align: center;
+  transition: border-color var(--t-fast);
+}
+.stat-card:hover { border-color: var(--border-hover); }
+.stat-card-warn  { border-color: rgba(224,82,82,0.4); background: rgba(224,82,82,0.06); }
+
+.stat-icon  { font-size: 20px; line-height: 1; margin-bottom: 6px; }
+.stat-value {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+}
+
+/* Section blocks */
+.dash-section {
+  margin-bottom: 22px;
+}
+.dash-section-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+}
+.dash-section-icon { font-size: 15px; }
+.dash-section-sub  {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-left: auto;
+}
+
+/* "What to do next" list */
+.dash-next-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.next-action-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 11px 14px;
+  animation: fadeSlideIn 0.3s ease both;
+}
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.next-action-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.next-action-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* 7-day chart */
+.dash-chart {
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 12px 10px;
+}
+.chart-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+  height: 80px;
+}
+.chart-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+}
+.chart-bar-wrap {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.chart-bar {
+  width: 100%;
+  min-height: 2px;
+  background: var(--accent-dim);
+  border: 1px solid rgba(59,126,248,0.25);
+  border-radius: 4px 4px 2px 2px;
+  position: relative;
+  transition: height 0.4s ease;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.chart-bar-today {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.chart-val {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1;
+}
+.chart-bar-today .chart-val { color: rgba(255,255,255,0.8); }
+.chart-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.chart-label-today {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Recent topics */
+.dash-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.topic-chip {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: border-color var(--t-fast), color var(--t-fast), background var(--t-fast);
+}
+.topic-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.dash-empty {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-style: italic;
+  font-family: var(--font-mono);
+  padding: 8px 0;
+}
+
+
+/* =========================================================
+   SYLLABUS PDF UPLOAD PANEL
+   ========================================================= */
+
+/* Upload area — shown before a PDF is loaded */
+.pdf-upload-area {
+  margin-bottom: 16px;
+}
+
+/* The drag-and-drop zone */
+.pdf-drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card-2);
+  padding: 36px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--t-normal), background var(--t-normal);
+}
+.pdf-drop-zone:hover,
+.pdf-drop-zone.pdf-drop-active {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.pdf-drop-icon {
+  font-size: 36px;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.pdf-drop-title {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.pdf-drop-sub {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  margin-bottom: 10px;
+}
+
+/* "Choose PDF File" button inside the drop zone */
+.pdf-browse-btn {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  padding: 9px 20px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background var(--t-fast);
+}
+.pdf-browse-btn:hover { background: var(--accent-hover); }
+
+/* Status line below the drop zone */
+.pdf-status {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  min-height: 18px;
+  text-align: center;
+}
+.pdf-status-info  { color: var(--text-secondary); }
+.pdf-status-error { color: var(--color-coral); }
+
+/* File loaded bar — replaces the upload area once PDF is processed */
+.pdf-loaded-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(59, 126, 248, 0.08);
+  border: 1px solid rgba(59, 126, 248, 0.25);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.pdf-loaded-bar.hidden { display: none; }
+
+.pdf-loaded-icon { font-size: 18px; flex-shrink: 0; }
+.pdf-loaded-name {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* "Remove" button on the loaded bar */
+.pdf-reload-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  background: none;
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color var(--t-fast), border-color var(--t-fast);
+}
+.pdf-reload-btn:hover {
+  color: var(--color-coral);
+  border-color: var(--color-coral);
+}
+
+/* =========================================================
+   DASHBOARD — AI RECOMMENDATIONS SECTION
+   ========================================================= */
+
+/* Recommendations container */
+.dash-reco-area {
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Generate button — shown before the AI runs */
+.reco-generate-btn {
+  align-self: flex-start;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background var(--t-fast), transform var(--t-fast);
+}
+.reco-generate-btn:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+/* Loading dots while AI generates */
+.reco-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-muted);
+  padding: 8px 0;
+}
+
+/* The AI-generated recommendation text */
+.reco-output {
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--text-primary);
+}
+.reco-output p        { margin: 0 0 6px; }
+.reco-output p:last-child { margin-bottom: 0; }
+.reco-output ul, .reco-output ol { margin: 6px 0; padding-left: 20px; }
+.reco-output li       { margin-bottom: 3px; }
+.reco-output strong   { color: var(--text-primary); font-weight: 600; }
+
+/* Error state */
+.reco-error {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-coral);
+  background: rgba(224, 82, 82, 0.07);
+  border: 1px solid rgba(224, 82, 82, 0.2);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+}
+
+/* Small refresh button in the section header */
+.dash-refresh-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  background: none;
+  border: 1px solid var(--border);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  margin-left: auto;
+  transition: color var(--t-fast), border-color var(--t-fast);
+}
+.dash-refresh-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.dash-refresh-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   TAB BAR — additional active-state colours for tabs 6–8
+   Each tab gets a consistent accent when active.
+   Tabs 1–5 are already defined; these cover the new ones.
+   ========================================================= */
+
+/* Syllabus tab (6th) */
+.tab:nth-child(6).active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+/* Deadlines tab (7th) */
+.tab:nth-child(7).active {
+  color: var(--color-teal);
+  border-bottom-color: var(--color-teal);
+}
+/* Dashboard tab (8th) */
+.tab:nth-child(8).active {
+  color: var(--text-secondary);
+  border-bottom-color: var(--text-secondary);
+}
+
+/* Utility — used by pdf-loaded-bar and notes-paste-area */
+.hidden { display: none !important; }

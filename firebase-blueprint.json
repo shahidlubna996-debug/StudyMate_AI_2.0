@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "ChatSession": {
+      "title": "ChatSession",
+      "description": "A conversation session in StudyMate AI. Active sessions automatically move to History (archived) 24 hours after they start.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "section": {
+          "type": "string",
+          "description": "StudyMate assistant section that owns this conversation.",
+          "enum": ["explain", "quiz", "summarize", "career", "planner", "syllabus"]
+        },
+        "title": {
+          "type": "string",
+          "description": "Short display title derived from the first user prompt.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "preview": {
+          "type": "string",
+          "description": "Snippet of the latest message for list display.",
+          "minLength": 0,
+          "maxLength": 240
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle state; becomes archived after 24 hours or manual archive.",
+          "enum": ["active", "archived"]
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Total number of messages stored in the messages subcollection."
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the conversation began (used for 24h auto-archival)."
+        },
+        "lastMessageAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the most recent message."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "section",
+        "title",
+        "preview",
+        "status",
+        "messageCount",
+        "startedAt",
+        "lastMessageAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessageDoc": {
+      "title": "ChatMessageDoc",
+      "description": "An individual message belonging to a ChatSession subcollection.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Parent ChatSession document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "description": "Message speaker role.",
+          "enum": ["user", "assistant"]
+        },
+        "content": {
+          "type": "string",
+          "description": "Message body text.",
+          "minLength": 1,
+          "maxLength": 16000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        }
+      },
+      "required": ["userId", "sessionId", "role", "content", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/chatSessions/{sessionId}": {
+      "schema": { "$ref": "ChatSession" },
+      "description": "Stores each authenticated user's active and 24h-archived chat sessions."
+    },
+    "/users/{userId}/chatSessions/{sessionId}/messages/{messageId}": {
+      "schema": { "$ref": "ChatMessageDoc" },
+      "description": "Subcollection storing ordered individual messages for a chat session."
+    }
+  }
+}
